@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SolarrVerso</title>
+<style>body{margin:0;background:#0a0a0a;color:#fff;font-family:Arial,sans-serif}main{max-width:900px;margin:auto;padding:12px}video,iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}a{color:#e50914}</style></head>
+<body><main><a href="index.html">← SolarrVerso</a><h2 id="t">Carregando…</h2><div id="p"></div><p id="d"></p></main>
+<script>
+const SB_URL="https://qfpyrksjnfqgkcnwtsiq.supabase.co",SB_KEY="sb_publishable_UUtEdXZ8iY4IptkV5lblmQ__cnbmyj3";
+const FB_URL=""; // o mesmo endereço que você colocou no index.html
+const $=s=>document.querySelector(s),msg=m=>{$("#t").textContent=m};
+(async()=>{
+ const id=new URLSearchParams(location.search).get("id");
+ if(!id)return msg("Link sem o número do filme.");
+ try{
+  let t;
+  if(FB_URL){const r=await fetch(FB_URL.replace(/\/+$/,"")+"/filmes/"+encodeURIComponent(id)+".json",{cache:"no-store"});if(!r.ok)throw new Error("erro "+r.status);
+   const f=await r.json();if(f)t={t:f.titulo,ds:f.descricao,v:String(f.link||"").trim()}}
+  else{const r=await fetch(SB_URL+"/rest/v1/titles?select=data&id=eq."+(+id),{headers:{apikey:SB_KEY}});if(!r.ok)throw new Error("erro "+r.status);
+   t=((await r.json())[0]||{}).data}
+  if(!t)return msg("Filme não encontrado no banco (ou sem permissão de leitura).");
+  document.title=t.t+" - SolarrVerso";msg(t.t);$("#d").textContent=t.ds||"";
+  if(!t.v)return msg(t.t+" ainda não tem vídeo.");
+  const y=(t.v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/)||[])[1];
+  const el=document.createElement(y?"iframe":"video");
+  if(y){el.src="https://www.youtube.com/embed/"+y+"?playsinline=1";el.allow="autoplay; encrypted-media; fullscreen";el.allowFullscreen=true}
+  else{el.controls=true;el.playsInline=true;el.preload="metadata";el.src=t.v;el.onerror=()=>msg("O link do vídeo não abriu. Confira se é um .mp4 direto.")}
+  $("#p").appendChild(el);
+ }catch(e){msg("Não consegui carregar: "+e.message)}
+})();
+</script></body></html>
